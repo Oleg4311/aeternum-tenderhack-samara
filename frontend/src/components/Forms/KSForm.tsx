@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import './forms.css';
 import { sendFeedback } from '@/lib/api';
+import { fromSessionFields, toKsFieldNames } from '@/lib/fields';
 
 // Блоки данных из бэка для КС (котировочной сессии)
 type KSDataBlock = {
@@ -108,7 +109,7 @@ function mergeKSSeed(ctx?: Props['ctx']): SubmitKS {
       ? ctx.ml_data.entities
       : (ctx?.hintEntities ?? {});
 
-  const c1 = nonEmpty<KSDataBlock>(data?.ks_data ?? {});
+  const c1 = nonEmpty<KSDataBlock>(fromSessionFields(data?.ks_data));
   const c2 = {
     ...nonEmpty<KSDataBlock>(data?.provided_data ?? {}),
     ...nonEmpty<Partial<KSDataBlock>>(data?.additional_data ?? {}),
@@ -169,7 +170,7 @@ export default function KSForm({ ctx, onSubmit }: Props) {
   const [sending, setSending] = useState<'up'|'down'|null>(null);
 
   const requiredHint = useMemo(
-    () => Array.isArray(initial?.missing_fields) ? initial!.missing_fields! : [],
+    () => toKsFieldNames(initial?.missing_fields),
     [initial]
   );
   const suggestions = useMemo(() => initial?.suggestions ?? [], [initial]);

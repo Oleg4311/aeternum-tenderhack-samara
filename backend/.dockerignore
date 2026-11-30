@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+logs/
+reports/
+runtime/
+tests/
+# Поставляемые pickle в образ не нужны: модель обучается из dataset.json
+**/*.pkl

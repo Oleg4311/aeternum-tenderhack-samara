@@ -1,4 +1,5 @@
 import os
+import re
 from typing import (
     Any, 
     Dict, 
@@ -159,12 +160,21 @@ class EnvReader:
         """
         return list(self.env_data.keys())
 
+    @staticmethod
+    def mask_value(key: str, value: Any) -> str:
+        """Скрывает секреты перед выводом переменной окружения в консоль."""
+        text = str(value)
+        if any(marker in key.upper() for marker in ("TOKEN", "KEY", "SHA", "PASS", "SECRET", "CREDENTIAL")):
+            return "*" * 8
+        # Пароль внутри URL вида scheme://user:password@host
+        return re.sub(r"(://[^/\s:@]*:)[^/\s]*@", r"\1********@", text)
+
     def _display_env_table(self) -> None:
         """
         Отображение таблицы с переменными окружения.
         
         Выводит таблицу с информацией о переменных окружения, включая их значения
-        и типы. Чувствительные данные (содержащие TOKEN, KEY, SHA) маскируются.
+        и типы. Секреты (токены, ключи, пароли, пароли в URL) маскируются.
         """
         table = Table(title="Переменные окружения")
         table.add_column("Переменная", style="bold cyan")
@@ -172,7 +182,7 @@ class EnvReader:
         table.add_column("Тип", style="bold yellow")
 
         for key, value in self.env_data.items():
-            display_value = "*" * len(str(value)) if any(substr in key.upper() for substr in ["TOKEN", "KEY", "SHA"]) else str(value)
+            display_value = self.mask_value(key, value)
             value_type = type(value).__name__
             table.add_row(key, display_value, value_type)
 

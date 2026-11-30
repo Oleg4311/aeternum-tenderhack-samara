@@ -373,7 +373,7 @@ async def register_routes(app, **kwargs):
         Дополнение частичных данных для создания записей
         
         Args:
-            data_type (str): Тип данных ("contract", "ks", "company")
+            data_type (str): Тип данных ("contract", "ks", "zakupka", "company")
             provided_data (Dict): Уже предоставленные данные
             additional_data (Dict): Дополнительные данные от пользователя
         """
@@ -384,91 +384,15 @@ async def register_routes(app, **kwargs):
             # Объединяем данные
             complete_data = {**provided_data, **additional_data}
             
-            # Обрабатываем в зависимости от типа
-            if data_type == "contract":
-                missing_fields = intent_handlers._check_required_contract_fields(complete_data)
-                if missing_fields:
-                    return HistoryResponse(
-                        status="needs_more_info",
-                        response=ResponseData(
-                            type="contract_incomplete",
-                            data={
-                                "provided_data": complete_data,
-                                "missing_fields": missing_fields,
-                                "suggestions": intent_handlers._get_contract_suggestions(complete_data)
-                            }
-                        )
-                    )
-                else:
-                    return HistoryResponse(
-                        status="success",
-                        response=ResponseData(
-                            type="contract_ready",
-                            data={
-                                "message": "Контракт готов к созданию",
-                                "contract_data": complete_data,
-                                "next_steps": ["Подтвердите данные", "Создать контракт"]
-                            }
-                        )
-                    )
-            
-            elif data_type == "ks":
-                missing_fields = intent_handlers._check_required_ks_fields(complete_data)
-                if missing_fields:
-                    return HistoryResponse(
-                        status="needs_more_info",
-                        response=ResponseData(
-                            type="ks_incomplete",
-                            data={
-                                "provided_data": complete_data,
-                                "missing_fields": missing_fields,
-                                "suggestions": intent_handlers._get_ks_suggestions(complete_data)
-                            }
-                        )
-                    )
-                else:
-                    return HistoryResponse(
-                        status="success",
-                        response=ResponseData(
-                            type="ks_ready",
-                            data={
-                                "message": "КС готова к созданию",
-                                "ks_data": complete_data,
-                                "next_steps": ["Подтвердите данные", "Создать КС"]
-                            }
-                        )
-                    )
-            
-            elif data_type == "company":
-                missing_fields = intent_handlers._check_required_company_fields(complete_data)
-                if missing_fields:
-                    return HistoryResponse(
-                        status="needs_more_info",
-                        response=ResponseData(
-                            type="company_incomplete",
-                            data={
-                                "provided_data": complete_data,
-                                "missing_fields": missing_fields,
-                                "suggestions": intent_handlers._get_company_creation_suggestions(complete_data)
-                            }
-                        )
-                    )
-                else:
-                    return HistoryResponse(
-                        status="success",
-                        response=ResponseData(
-                            type="company_ready",
-                            data={
-                                "message": "Профиль компании готов к созданию",
-                                "company_data": complete_data,
-                                "next_steps": ["Подтвердите данные", "Создать профиль"]
-                            }
-                        )
-                    )
-            
-            else:
+            result = intent_handlers.complete_creation_data(data_type, complete_data)
+            if result is None:
                 return HistoryResponse(status="error", response=ResponseData(type="error", data=f"Неизвестный тип данных: {data_type}"))
-                
+
+            return HistoryResponse(
+                status="needs_more_info" if result["status"] == "needs_more_info" else "success",
+                response=ResponseData(type=result["type"], data=result)
+            )
+
         except Exception as e:
             Utils.writelog(logger=logger, level="ERROR", message=f"Ошибка дополнения данных: {e}")
             return HistoryResponse(status="error", response=ResponseData(type="error", data=str(e)))

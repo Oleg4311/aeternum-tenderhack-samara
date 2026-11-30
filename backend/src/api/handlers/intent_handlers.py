@@ -108,6 +108,28 @@ class IntentHandlers:
         
         return True
     
+    def complete_creation_data(self, data_type: str, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """
+        Проверяет дополненные пользователем данные и формирует ответ о создании.
+
+        Returns:
+            Ответ в том же формате, что и при создании из запроса,
+            или None для неизвестного типа данных.
+        """
+        validators = {
+            "contract": self._validate_contract_data,
+            "ks": self._validate_ks_data,
+            "zakupka": self._validate_zakupka_data,
+            "company": self._validate_company_data,
+        }
+        validate = validators.get(data_type)
+        if validate is None:
+            return None
+
+        missing_fields = validate(data)
+        status = "needs_more_info" if missing_fields else "ready_to_create"
+        return self.text_manager.get_creation_response(data_type, status, data, missing_fields)
+
     async def _handle_create_contract(self, entities: Dict[str, Any], query: str) -> Dict[str, Any]:
         """Обработка создания контракта."""
         try:

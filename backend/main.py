@@ -268,9 +268,9 @@ class AEProjectCore:
             
             if self.templates:
                 return self.templates.TemplateResponse(
+                    request,
                     getattr(self.env, 'AEAPISETTINGS_MULTI_ERROR_PAGE', 'error.html'),
                     {
-                        "request": request,
                         "error_type": "500",
                         "error_title": "Внутренняя ошибка",
                         "error_message": "Произошла неожиданная ошибка. Мы уже работаем над её устранением.",
@@ -287,9 +287,9 @@ class AEProjectCore:
         async def not_found_handler(request: Request, exc: Exception):
             if self.templates:
                 return self.templates.TemplateResponse(
+                    request,
                     getattr(self.env, 'AEAPISETTINGS_MULTI_ERROR_PAGE', 'error.html'),
                     {
-                        "request": request,
                         "error_type": "404",
                         "error_title": "Страница не найдена",
                         "error_message": "Запрашиваемая страница не существует или была перемещена.",
@@ -306,9 +306,9 @@ class AEProjectCore:
         async def bad_request_handler(request: Request, exc: Exception):
             if self.templates:
                 return self.templates.TemplateResponse(
+                    request,
                     getattr(self.env, 'AEAPISETTINGS_MULTI_ERROR_PAGE', 'error.html'),
                     {
-                        "request": request,
                         "error_type": "400",
                         "error_title": "Неверный запрос",
                         "error_message": "Неверный запрос. Пожалуйста, проверьте ваш запрос и попробуйте снова.",

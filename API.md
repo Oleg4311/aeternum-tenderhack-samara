@@ -11,21 +11,9 @@
 
 ### Сетевая архитектура
 
-API работает в изолированной Docker сети `ae-project-network`:
-
-- **Тип сети**: Bridge (мостовая)
-- **Подсеть**: `172.25.0.0/16`
-- **Внутренняя связь**: 
-  - Backend ↔ PostgreSQL: `postgres:5432`
-  - Frontend ↔ Backend: `backend:8000`
-- **Внешний доступ**: Только через проброшенные порты
-
-### Альтернативные порты
-
-При конфликтах портов используйте `compose.dev.for-ports-error.yaml`:
-- **PostgreSQL**: `localhost:5433` (вместо 5432)
-- **Backend API**: `localhost:8000` (без изменений)
-- **Frontend**: `localhost:5173` (без изменений)
+Docker Compose поднимает PostgreSQL, backend и frontend в общей сети проекта.
+Порты открыты только на `127.0.0.1` и меняются переменными `BACKEND_PORT`,
+`FRONTEND_PORT`, `POSTGRES_PORT`.
 
 ---
 
@@ -550,7 +538,7 @@ curl -X DELETE "http://localhost:8000/user/history/cleanup?days_to_keep=30"
 
 | Параметр | Тип | Обязательный | Описание |
 |----------|-----|--------------|----------|
-| `data_type` | string | ✅ | Тип данных: "contract", "ks", "company" |
+| `data_type` | string | ✅ | Тип данных: "contract", "ks", "zakupka", "company" |
 | `provided_data` | object | ✅ | Уже предоставленные данные |
 | `additional_data` | object | ✅ | Дополнительные данные от пользователя |
 
@@ -589,23 +577,23 @@ curl -X POST "http://localhost:8000/user/complete_data" \
 
 #### Ответы
 
+Формат ответа такой же, как при создании из `/user/search`.
+Тип: `create_<data_type>_needs_more_info` или `create_<data_type>_ready_to_create`.
+
 ##### Нужны дополнительные данные
 
 ```json
 {
   "status": "needs_more_info",
   "response": {
-    "type": "contract_incomplete",
+    "type": "create_contract_needs_more_info",
     "data": {
-      "provided_data": {
-        "contract_name": "канцтовары",
-        "contract_amount": "50000.0",
-        "customer_name": "Организация (обезличено)"
-      },
-      "missing_fields": ["customer_inn"],
-      "suggestions": [
-        "Укажите ИНН заказчика (10 или 12 цифр)"
-      ]
+      "type": "create_contract_needs_more_info",
+      "status": "needs_more_info",
+      "message": "Для создания контракта нужна дополнительная информация",
+      "contract_data": {"contract_name": "канцтовары"},
+      "missing_fields": ["contract_amount", "customer_name", "customer_inn"],
+      "suggestions": ["..."]
     }
   }
 }
@@ -617,19 +605,13 @@ curl -X POST "http://localhost:8000/user/complete_data" \
 {
   "status": "success",
   "response": {
-    "type": "contract_ready",
+    "type": "create_contract_ready_to_create",
     "data": {
+      "type": "create_contract_ready_to_create",
+      "status": "ready_to_create",
       "message": "Контракт готов к созданию",
-      "contract_data": {
-        "contract_name": "канцтовары",
-        "contract_amount": "50000.0",
-        "customer_name": "Организация (обезличено)",
-        "customer_inn": "1234567890"
-      },
-      "next_steps": [
-        "Подтвердите данные",
-        "Создать контракт"
-      ]
+      "contract_data": {"...": "..."},
+      "next_steps": ["..."]
     }
   }
 }
@@ -1441,19 +1423,10 @@ def ml_health_check():
 
 ## 10. Конфигурация и настройки
 
-### Docker Compose конфигурации
+### Docker Compose
 
-#### Стандартная конфигурация (`compose.dev.yaml`)
-- **PostgreSQL**: `localhost:5432`
-- **Backend API**: `localhost:8000`
-- **Frontend**: `localhost:5173`
-- **Сеть**: `ae-project-network` (172.25.0.0/16)
-
-#### Альтернативная конфигурация (`compose.dev.for-ports-error.yaml`)
-- **PostgreSQL**: `localhost:5433` (изменен порт)
-- **Backend API**: `localhost:8000` (без изменений)
-- **Frontend**: `localhost:5173` (без изменений)
-- **Сеть**: `ae-project-network` (172.25.0.0/16)
+Конфигурация `compose.yaml`: PostgreSQL `localhost:5432`, backend `localhost:8000`,
+frontend `localhost:5173`.
 
 ### Переменные окружения
 
@@ -1462,7 +1435,7 @@ def ml_health_check():
 ```bash
 # Пути к файлам
 AEAPISETTINGS_HANDLER_TEXT_PATH=src/assets/texts.json
-AEAPISETTINGS_ML_MODEL_PATH=src/core/ml/assets/cic_model_v2.pkl
+AEAPISETTINGS_ML_MODEL_PATH=runtime/cic_model.pkl
 AEAPISETTINGS_ML_SETTINGS_PATH=src/core/ml/assets/settings.json
 AEAPISETTINGS_ML_DATASET_PATH=src/core/ml/assets/dataset.json
 

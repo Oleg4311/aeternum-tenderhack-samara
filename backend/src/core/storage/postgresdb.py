@@ -46,8 +46,9 @@ class PostgresStorage(ContractsMixin, SessionsMixin, HistoryMixin):
         """Инициализация подключений к базе данных"""
         try:
             # Синхронный движок для pandas операций
+            # Драйвер указан явно: SQLAlchemy 2.1 по умолчанию ищет psycopg 3
             self.engine = create_engine(
-                self.database_url,
+                self.database_url.replace('postgresql://', 'postgresql+psycopg2://', 1),
                 poolclass=NullPool,
                 echo=False
             )
