@@ -109,7 +109,7 @@ CI запускает их и проверку запуска через Docker 
 | `hackathon` | последний коммит 21.09.2025 |
 | `hackathon-defense` | коммит 23.09.2025 с локальными изменениями, сделанными во время защиты |
 
-**Доработано после хакатона** (сделано с помощью Claude Code, в хакатонную работу не входит):
+**Доработано после хакатона** (в хакатонную работу не входит):
 
 - запуск на текущих версиях библиотек: в чистой установке не работали подключение к базе, обучение модели и панель ML, а демо-данные не загружались;
 - суммы с множителями («500 тысяч», «2,5 млн») больше не превращаются в «500» и «2.5»;
@@ -144,4 +144,4 @@ Stack: FastAPI, scikit-learn, PostgreSQL, React, Vite. Run with `docker compose 
 
 Team: Oksana (project manager, team lead), Valery (coffeinium; full-stack, ML engineer), Oleg (Oleg4311; team captain, full-stack developer who wrote frontend code in this project and presented the defence), Vladimir (ML engineer).
 
-This is a standalone copy of [coffeinium/AEProject](https://github.com/coffeinium/AEProject) made with the team's consent; authorship is preserved, and the history was rewritten to remove organisation data files. Post-hackathon fixes were made with Claude Code. It is a prototype: form submission and feedback are not implemented, there is no authentication, and the bundled spreadsheets contain anonymised data only.
+This is a standalone copy of [coffeinium/AEProject](https://github.com/coffeinium/AEProject) made with the team's consent; authorship is preserved, and the history was rewritten to remove organisation data files. Post-hackathon fixes were made later. It is a prototype: form submission and feedback are not implemented, there is no authentication, and the bundled spreadsheets contain anonymised data only.
