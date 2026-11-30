@@ -219,12 +219,14 @@ class TextExtractor:
         category_map = {
             "contract": "contract_creation",
             "ks": "ks_creation", 
+            "zakupka": "zakupka_creation",
             "company": "company_creation"
         }
         
         field_map = {
             "contract": "contract_fields",
             "ks": "ks_fields",
+            "zakupka": "zakupka_fields",
             "company": "company_fields"
         }
         

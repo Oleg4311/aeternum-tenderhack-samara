@@ -6,10 +6,12 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 import re
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
@@ -20,7 +22,7 @@ from .levenshtein import LevenshteinCalculator
 
 
 class ConfigurableIntentClassifier:
-    """
+    r"""
     Гибкая асинхронная ML модель для классификации намерений с расширенными возможностями конфигурации.
     
     Основные возможности:
@@ -411,6 +413,9 @@ class ConfigurableIntentClassifier:
             
             df['text_processed'] = processed_texts
             
+            if test_size is None:
+                test_size = self.model_config['test_size']
+
             # Разделение данных
             if validation_split and len(df) >= 4:
                 X_train, X_test, y_train, y_test = await asyncio.get_event_loop().run_in_executor(
@@ -519,9 +524,15 @@ class ConfigurableIntentClassifier:
         if 'lr_solver' in config:
             lr_params['solver'] = config['lr_solver']
         
+        classifier = LogisticRegression(**lr_params)
+        if lr_params.get('solver') == 'liblinear':
+            # С scikit-learn 1.8 liblinear не принимает многоклассовую задачу напрямую.
+            # Явная схема one-vs-rest повторяет прежнее поведение этого solver.
+            classifier = OneVsRestClassifier(classifier)
+
         pipeline = Pipeline([
             ('tfidf', TfidfVectorizer(**tfidf_params)),
-            ('classifier', LogisticRegression(**lr_params))
+            ('classifier', classifier)
         ])
         
         Utils.writelog(
@@ -704,6 +715,11 @@ class ConfigurableIntentClassifier:
                         if match:
                             extracted_value = match.group(1).strip()
                             
+                            if entity_type == 'amount':
+                                extracted_value = self._apply_amount_multiplier(
+                                    extracted_value, search_text[match.end(1):]
+                                )
+
                             # Валидация и нормализация по типам
                             if self._validate_entity(entity_type, extracted_value):
                                 normalized_value = self._normalize_entity(entity_type, extracted_value)
@@ -737,6 +753,29 @@ class ConfigurableIntentClassifier:
         
         return entities
     
+    @staticmethod
+    def _apply_amount_multiplier(number: str, tail: str) -> str:
+        """
+        Учитывает множитель после числа: "500 тысяч" -> 500000, "2,5 млн" -> 2500000.
+
+        Без этого из запроса извлекалось только само число и сумма занижалась.
+        """
+        match = re.match(r'\s*(тыс(?:яч[аи]?)?|млн|миллион(?:а|ов)?|млрд|миллиард(?:а|ов)?|к)(?![а-яёa-z])', tail)
+        if not match:
+            return number
+        unit = match.group(1)
+        if unit.startswith(('млрд', 'миллиард')):
+            factor = 1_000_000_000
+        elif unit.startswith(('млн', 'миллион')):
+            factor = 1_000_000
+        else:
+            factor = 1_000
+        try:
+            value = Decimal(number.replace(' ', '').replace(',', '.')) * factor
+        except InvalidOperation:
+            return number
+        return f"{value:f}"
+
     def _validate_entity(self, entity_type: str, value: str) -> bool:
         """Валидация извлеченной сущности"""
         if not value or len(value.strip()) < 1:

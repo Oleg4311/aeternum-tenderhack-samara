@@ -1,6 +1,8 @@
 const env = (k: string, def?: string) => import.meta.env[k as any] ?? def;
 
-export const API_BASE = String(env('VITE_API_BASE', 'http://localhost:8000'));
+import { resolveApiBase } from './apiBase';
+
+export const API_BASE = resolveApiBase(String(env('VITE_API_BASE', '')), globalThis.location?.origin);
 
 export const SEARCH_PATH = String(env('VITE_SEARCH_PATH', '/user/search'));
 export const HISTORY_PATH = String(env('VITE_HISTORY_PATH', '/user/history'));

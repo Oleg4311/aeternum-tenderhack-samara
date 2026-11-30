@@ -151,7 +151,9 @@ class ContractsMixin:
                 mapped_contract = {}
                 
                 for excel_col, db_col in column_mapping.items():
-                    if excel_col in contract and contract[excel_col] is not None:
+                    # Ключ нужен в каждой строке, даже если ячейка пустая
+                    mapped_contract[db_col] = None
+                    if contract.get(excel_col) is not None:
                         value = contract[excel_col]
                         if db_col == 'contract_date' and isinstance(value, str):
                             try:
@@ -163,6 +165,20 @@ class ContractsMixin:
                 mapped_contract['created_at'] = current_time
                 mapped_contract['updated_at'] = current_time
                 mapped_contracts.append(mapped_contract)
+            
+            # Строка без обязательного поля нарушает NOT NULL и срывает всю пакетную вставку
+            total = len(mapped_contracts)
+            mapped_contracts = [
+                row for row in mapped_contracts
+                if all(row[col] is not None for col in column_mapping.values()
+                       if col != 'category_pp_first_position')
+            ]
+            if len(mapped_contracts) < total:
+                Utils.writelog(
+                    logger=self.logger,
+                    level="WARNING",
+                    message=f"Пропущено строк без обязательных полей: {total - len(mapped_contracts)}"
+                )
             
             if mapped_contracts:
                 result = await self.execute_insert(

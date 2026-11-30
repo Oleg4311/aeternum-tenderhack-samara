@@ -12,6 +12,7 @@ import CompanyForm from '@/components/Forms/CompanyForm';
 import ProcurementForm from '@/components/Forms/ProcurementForm';
 import SearchResults from '@/components/SearchResults/SearchResults';
 import Help from '@/components/Help/Help';
+import { determineFormType, routeResponse } from '@/lib/routing';
 
 type AnyData = Record<string, any>;
 
@@ -32,6 +33,7 @@ export default function App() {
   } | null>(null);
 
   const [hintEntities, setHintEntities] = useState<Record<string, any> | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   async function loadHistory() {
     try {
@@ -43,26 +45,6 @@ export default function App() {
   }
 
   useEffect(() => { loadHistory(); }, []);
-
-  // Функция определения типа формы по ответу API
-  const determineFormType = (responseType?: string, intent?: string): 'contract' | 'ks' | 'company' | 'procurement' => {
-    if (responseType) {
-      if (responseType.includes('contract')) return 'contract';
-      if (responseType.includes('ks') || responseType.includes('session')) return 'ks';
-      if (responseType.includes('company')) return 'company';
-      if (responseType.includes('procurement') || responseType.includes('zakupka')) return 'procurement';
-    }
-    
-    if (intent) {
-      if (intent === 'create_contract') return 'contract';
-      if (intent === 'create_ks') return 'ks';
-      if (intent === 'create_company_profile') return 'company';
-      if (intent === 'create_procurement') return 'procurement';
-      if (intent === 'create_zakupka') return 'procurement';
-    }
-    
-    return 'contract'; // По умолчанию
-  };
 
   const openForm = (type: 'contract' | 'ks' | 'company' | 'procurement', ctx?: {
     responseType?: string;
@@ -86,63 +68,48 @@ export default function App() {
   };
 
   const handleSearch = async (q: string) => {
-    const resp: SearchResponse<AnyData> = await search(q, true, true);
+    setSearchError(null);
+    let resp: SearchResponse<AnyData>;
+    try {
+      resp = await search(q, true, true);
+    } catch (e) {
+      console.warn(e);
+      setSearchError('Сервер недоступен. Проверьте, что backend запущен, и повторите запрос.');
+      return;
+    }
     const t = resp?.response?.type;
     const data = resp?.response?.data ?? null;
     const ml = resp?.ml_data ?? null;
 
+    if (resp?.status === 'error') {
+      setSearchResults(null);
+      setHelpData(null);
+      setSearchError(typeof data === 'string' ? data : 'Не удалось обработать запрос.');
+      return;
+    }
+
     // Определяем тип формы на основе ответа
     const formTypeToOpen = determineFormType(t, ml?.intent);
+    const route = routeResponse(t, ml?.intent);
 
-    // Проверяем, нужно ли открыть форму создания
-    const shouldOpenForm = (t && (
-      t.includes('create_contract') ||
-      t.includes('create_ks') ||
-      t.includes('create_company') ||
-      t.includes('create_procurement') ||
-      t.includes('create_zakupka') ||
-      t.includes('needs_more_info') ||
-      t.includes('ready_to_create')
-    )) || (ml?.intent && (
-      ml.intent === 'create_contract' ||
-      ml.intent === 'create_ks' ||
-      ml.intent === 'create_company_profile' ||
-      ml.intent === 'create_procurement' ||
-      ml.intent === 'create_zakupka'
-    ));
-
-    // Проверяем, это результаты поиска
-    const isSearchResults = t && (
-      t.includes('search_') ||
-      t.includes('company_search') ||
-      t.includes('company_found') ||
-      ml?.intent === 'search_docs' ||
-      ml?.intent === 'search_company'
-    );
-
-    // Проверяем, это запрос справки
-    const isHelpRequest = t && (
-      t.includes('help_response') ||
-      ml?.intent === 'help'
-    );
-
-    if (shouldOpenForm) {
+    if (route === 'form') {
       setSearchResults(null); // Очищаем результаты поиска
       setHelpData(null); // Очищаем данные справки
       openForm(formTypeToOpen, { responseType: t, data, ml_data: ml, hintEntities });
-    } else if (isSearchResults && data) {
+    } else if (route === 'results' && data) {
       // Отображаем результаты поиска
       setHelpData(null); // Очищаем данные справки
       setSearchResults({
         type: t,
-        status: resp.status || 'success',
+        // статус поиска (в т.ч. no_results) лежит внутри data
+        status: data.status || resp.status || 'success',
         message: data.message || 'Результаты поиска',
         results: data.results || [],
         totalCount: data.total_count || data.results?.length || 0,
         searchParams: data.search_params || {},
         companyData: data.company_data || (t && (t.includes('company') || ml?.intent === 'search_company') ? data : null)
       });
-    } else if (isHelpRequest && data) {
+    } else if (route === 'help' && data) {
       // Отображаем справку
       setSearchResults(null); // Очищаем результаты поиска
       setHelpData({
@@ -185,6 +152,12 @@ export default function App() {
       />
 
       <Examples onExampleClick={handleExampleClick} />
+
+      {searchError && (
+        <div role="alert" style={{ margin: '12px 0', padding: 12, border: '1px solid #db2b21', borderRadius: 8 }}>
+          {searchError}
+        </div>
+      )}
 
       {searchResults && (
         <SearchResults

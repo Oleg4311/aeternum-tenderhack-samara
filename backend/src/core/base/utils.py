@@ -115,13 +115,14 @@ class Utils:
         try:
             df = pd.read_excel(file_path)
             
-            # Замена NaN значений на None для корректной JSON сериализации
-            df = df.where(pd.notnull(df), None)
-            
             # Обработка дат
-            date_columns = df.select_dtypes(include=['datetime64']).columns
+            date_columns = df.select_dtypes(include=['datetime']).columns
             for col in date_columns:
-                df[col] = df[col].dt.strftime('%Y-%m-%d %H:%M:%S').where(df[col].notnull(), None)
+                df[col] = df[col].dt.strftime('%Y-%m-%d %H:%M:%S')
+            
+            # Замена NaN на None: без перехода к object pandas 3 оставляет NaN,
+            # и asyncpg отклоняет вставку в текстовую колонку
+            df = df.astype(object).where(df.notna(), None)
             
             contracts_data = df.to_dict('records')
             

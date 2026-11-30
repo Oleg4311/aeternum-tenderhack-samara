@@ -52,7 +52,7 @@ export async function searchHistorySuggestions(q: string, limit = SUGGEST_LIMIT)
 
 // --- Feedback (лайк/дизлайк) ---
 export async function sendFeedback(opts: {
-  target: 'contract';
+  target: 'contract' | 'ks' | 'company' | 'procurement';
   response_type?: string;
   thumb: 'up' | 'down';
   payload?: any;

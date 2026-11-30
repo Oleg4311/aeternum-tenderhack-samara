@@ -40,9 +40,9 @@ async def register_routes(app, **kwargs):
             )
             
             return templates.TemplateResponse(
+                request,
                 "ml_dashboard.html",
                 {
-                    "request": request,
                     "title": "ML Dashboard - Тестирование нейросети",
                     "description": "Интерактивный интерфейс для тестирования ML модели"
                 }
@@ -56,41 +56,8 @@ async def register_routes(app, **kwargs):
             )
             raise
     
-    @app.get(
-        "/ml/admin",
-        response_class=HTMLResponse,
-        summary="ML Dashboard",
-        description="Перенаправление на ML Dashboard",
-        tags=["ML Dashboard"]
-    )
-    async def root(request: Request):
-        """Главная страница - перенаправляет на ML Dashboard"""
-        try:
-            Utils.writelog(
-                logger=logger,
-                level="INFO",
-                message="Переход на ML Dashboard"
-            )
-            
-            return templates.TemplateResponse(
-                "ml_dashboard.html",
-                {
-                    "request": request,
-                    "title": "AEProject - ML Dashboard",
-                    "description": "Система тестирования ML модели классификации намерений"
-                }
-            )
-            
-        except Exception as e:
-            Utils.writelog(
-                logger=logger,
-                level="ERROR",
-                message=f"Ошибка отображения главной страницы: {e}"
-            )
-            raise
-    
     Utils.writelog(
         logger=logger,
         level="INFO",
-        message="ML Dashboard роуты зарегистрированы: / и /ml"
+        message="ML Dashboard зарегистрирован: /ml/admin"
     )

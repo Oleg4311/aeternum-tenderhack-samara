@@ -1,15 +1,29 @@
-*/__pycache__/
-.DS_Store
-*.pyc
-*.pyo
-*.pyd
-.idea/
-.ropeproject/
-*.geany
-.vscode/
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+logs/
+reports/
 *.log
-.env/
 *.report
-*/node_modules
-*/postgres_data
+# Модель, обученная при первом запуске
+runtime/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# IDE и прочее
+.idea/
+.vscode/
+.DS_Store
 postgres_data/

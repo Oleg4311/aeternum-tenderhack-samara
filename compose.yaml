@@ -1,0 +1,59 @@
+# Запуск: docker compose up --build
+# Порты можно переопределить: BACKEND_PORT, FRONTEND_PORT, POSTGRES_PORT.
+x-db: &db
+  POSTGRES_DB: ${POSTGRES_DB:-aeproject_dev}
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  # Пароль по умолчанию только для локального запуска: порты открыты лишь на 127.0.0.1
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment: *db
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # -h 127.0.0.1: временный сервер инициализации не слушает TCP
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env.example
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-aeproject_dev}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - model_runtime:/app/runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ml/health', timeout=5)"]
+      interval: 5s
+      timeout: 10s
+      retries: 40
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE: http://localhost:${BACKEND_PORT:-8000}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  model_runtime:

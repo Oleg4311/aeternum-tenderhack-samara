@@ -28,6 +28,7 @@ type RespData = {
   status?: string;
   message?: string;
   procurement_data?: ProcurementDataBlock | null;
+  zakupka_data?: ProcurementDataBlock | null;
   provided_data?: ProcurementDataBlock | null;
   additional_data?: Partial<ProcurementDataBlock> | null;
   missing_fields?: string[] | null;
@@ -142,7 +143,8 @@ function mergeProcurementSeed(ctx?: Props['ctx']): SubmitProcurement {
       ? ctx.ml_data.entities
       : (ctx?.hintEntities ?? {});
 
-  const c1 = nonEmpty<ProcurementDataBlock>(data?.procurement_data ?? {});
+  // backend присылает данные закупки под ключом zakupka_data
+  const c1 = nonEmpty<ProcurementDataBlock>(data?.procurement_data ?? data?.zakupka_data ?? {});
   const c2 = {
     ...nonEmpty<ProcurementDataBlock>(data?.provided_data ?? {}),
     ...nonEmpty<Partial<ProcurementDataBlock>>(data?.additional_data ?? {}),

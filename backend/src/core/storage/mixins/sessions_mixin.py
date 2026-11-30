@@ -160,7 +160,9 @@ class SessionsMixin:
                 date_fields = ['session_created_date', 'session_completed_date']
                 
                 for excel_col, db_col in column_mapping.items():
-                    if excel_col in session and session[excel_col] is not None:
+                    # Ключ нужен в каждой строке, даже если ячейка пустая
+                    mapped_session[db_col] = None
+                    if session.get(excel_col) is not None:
                         value = session[excel_col]
                         if db_col in date_fields and isinstance(value, str):
                             try:
@@ -172,6 +174,20 @@ class SessionsMixin:
                 mapped_session['created_at'] = current_time
                 mapped_session['updated_at'] = current_time
                 mapped_sessions.append(mapped_session)
+            
+            # Строка без обязательного поля нарушает NOT NULL и срывает всю пакетную вставку
+            total = len(mapped_sessions)
+            mapped_sessions = [
+                row for row in mapped_sessions
+                if all(row[col] is not None for col in column_mapping.values()
+                       if col != 'category_pp_first_position')
+            ]
+            if len(mapped_sessions) < total:
+                Utils.writelog(
+                    logger=self.logger,
+                    level="WARNING",
+                    message=f"Пропущено строк без обязательных полей: {total - len(mapped_sessions)}"
+                )
             
             if mapped_sessions:
                 result = await self.execute_insert(
