@@ -113,7 +113,8 @@ class Utils:
         )
         
         try:
-            df = pd.read_excel(file_path)
+            # ИНН читается строкой, чтобы не терялись ведущие нули
+            df = pd.read_excel(file_path, dtype={'ИНН заказчика': str, 'ИНН поставщика': str})
             
             # Обработка дат
             date_columns = df.select_dtypes(include=['datetime']).columns

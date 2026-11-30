@@ -12,9 +12,9 @@ CREATE TABLE IF NOT EXISTS aeproject.contracts (
     contract_date TIMESTAMP WITH TIME ZONE NOT NULL,
     category_pp_first_position TEXT,
     customer_name TEXT NOT NULL,
-    customer_inn BIGINT NOT NULL,
+    customer_inn VARCHAR(12) NOT NULL,
     supplier_name TEXT NOT NULL,
-    supplier_inn BIGINT NOT NULL,
+    supplier_inn VARCHAR(12) NOT NULL,
     law_basis VARCHAR(20) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -30,9 +30,9 @@ CREATE TABLE IF NOT EXISTS aeproject.sessions (
     session_completed_date TIMESTAMP WITH TIME ZONE NOT NULL,
     category_pp_first_position TEXT,
     customer_name TEXT NOT NULL,
-    customer_inn BIGINT NOT NULL,
+    customer_inn VARCHAR(12) NOT NULL,
     supplier_name TEXT NOT NULL,
-    supplier_inn BIGINT NOT NULL,
+    supplier_inn VARCHAR(12) NOT NULL,
     law_basis VARCHAR(20) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP

@@ -274,7 +274,7 @@ export default function CompanyForm({ ctx, onSubmit }: Props) {
               className={`ae-input ${requiredHint.includes('name') ? 'is-warn' : ''}`}
               value={form.name}
               onChange={(e) => set('name', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="например, ООО 'Организация-1780'"
             />
           </div>
 
@@ -334,7 +334,7 @@ export default function CompanyForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.legal_address}
               onChange={(e) => set('legal_address', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="г. Примерный, ул. Тестовая, д. 1"
             />
           </div>
 
@@ -344,7 +344,7 @@ export default function CompanyForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.postal_address}
               onChange={(e) => set('postal_address', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="г. Примерный, ул. Тестовая, д. 1"
             />
           </div>
 
@@ -365,7 +365,7 @@ export default function CompanyForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.email}
               onChange={(e) => set('email', e.target.value)}
-              placeholder="example@example.com"
+              placeholder="info@example.com"
               type="email"
             />
           </div>
@@ -376,7 +376,7 @@ export default function CompanyForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.director}
               onChange={(e) => set('director', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="Фамилия Имя Отчество"
             />
           </div>
 

@@ -387,7 +387,7 @@ export default function ProcurementForm({ ctx, onSubmit }: Props) {
               className={`ae-input ${requiredHint.includes('customer_name') ? 'is-warn' : ''}`}
               value={form.customer_name}
               onChange={(e) => set('customer_name', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="ООО Организация-1780"
             />
           </div>
 
@@ -457,7 +457,7 @@ export default function ProcurementForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.contact_person}
               onChange={(e) => set('contact_person', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="Фамилия Имя Отчество"
             />
           </div>
 
@@ -478,7 +478,7 @@ export default function ProcurementForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.contact_email}
               onChange={(e) => set('contact_email', e.target.value)}
-              placeholder="example@example.com"
+              placeholder="info@example.com"
               type="email"
             />
           </div>
@@ -503,7 +503,7 @@ export default function ProcurementForm({ ctx, onSubmit }: Props) {
               className="ae-input"
               value={form.delivery_address}
               onChange={(e) => set('delivery_address', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="г. Примерный, ул. Тестовая, д. 1"
             />
           </div>
 

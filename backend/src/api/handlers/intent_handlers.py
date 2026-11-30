@@ -452,7 +452,11 @@ class IntentHandlers:
         if inn:
             params['inn_search'] = inn
         
-        amount = self._parse_amount_safe(entities.get('amount'))
+        # Общие шаблоны захватывают ИНН и как сумму, и как номер документа
+        def is_inn(value: Any) -> bool:
+            return bool(inn) and str(value or '').lstrip('0') == inn.lstrip('0')
+        
+        amount = None if is_inn(entities.get('amount')) else self._parse_amount_safe(entities.get('amount'))
         if amount is not None:
             params['amount_search'] = amount
         
@@ -464,7 +468,7 @@ class IntentHandlers:
         if law:
             params['law_search'] = self._sanitize_string(law)
         
-        doc_id = self._parse_int_safe(entities.get('document_id'))
+        doc_id = None if is_inn(entities.get('document_id')) else self._parse_int_safe(entities.get('document_id'))
         if doc_id:
             params['id_search'] = doc_id
         
@@ -802,7 +806,7 @@ class IntentHandlers:
         except (ValueError, InvalidOperation, OverflowError):
             return None
     
-    def _parse_inn_safe(self, inn_str: Any) -> Optional[int]:
+    def _parse_inn_safe(self, inn_str: Any) -> Optional[str]:
         """Безопасный парсинг ИНН с валидацией."""
         if not inn_str:
             return None
@@ -813,12 +817,11 @@ class IntentHandlers:
             if len(clean_inn) not in [self.MIN_INN_LENGTH, self.MAX_INN_LENGTH]:
                 return None
             
-            inn = int(clean_inn)
             
             if clean_inn in ['0' * len(clean_inn), '1' * len(clean_inn)]:
                 return None
             
-            return inn
+            return clean_inn
             
         except (ValueError, OverflowError):
             return None

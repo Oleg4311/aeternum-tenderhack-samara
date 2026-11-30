@@ -35,7 +35,7 @@ class SessionsMixin:
             ...     "session_completed_date": "2025-01-01 15:00:00",
             ...     "customer_name": "ООО Заказчик",
             ...     "customer_inn": 1111111111,
-            ...     "supplier_name": "Организация (обезличено)",
+            ...     "supplier_name": "ИП Организация-1836",
             ...     "supplier_inn": 2222222222,
             ...     "law_basis": "44-ФЗ"
             ... }
@@ -246,7 +246,7 @@ class SessionsMixin:
             )
             raise
     
-    async def get_sessions_by_customer(self, customer_inn: int, limit: int = 100) -> List[Dict[str, Any]]:
+    async def get_sessions_by_customer(self, customer_inn: str, limit: int = 100) -> List[Dict[str, Any]]:
         """
         Получение сессий по ИНН заказчика
         
@@ -278,7 +278,7 @@ class SessionsMixin:
             )
             raise
     
-    async def get_sessions_by_supplier(self, supplier_inn: int, limit: int = 100) -> List[Dict[str, Any]]:
+    async def get_sessions_by_supplier(self, supplier_inn: str, limit: int = 100) -> List[Dict[str, Any]]:
         """
         Получение сессий по ИНН поставщика
         

@@ -85,8 +85,8 @@ def test_complete_data_reports_missing_fields(handlers, data_type):
 def test_complete_data_ready_and_zakupka_texts(handlers):
     result = handlers.complete_creation_data(
         "zakupka",
-        {"procurement_name": "Бумага", "procurement_amount": 10, "customer_name": "Организация (обезличено)",
-         "customer_inn": 1234567890},
+        {"procurement_name": "Бумага", "procurement_amount": 10, "customer_name": "ООО Организация-1837",
+         "customer_inn": "0030736091"},
     )
     assert result["status"] == "ready_to_create"
     assert "закуп" in result["message"].lower()
@@ -134,8 +134,8 @@ def test_excel_row_without_required_field_is_skipped(monkeypatch, kind, label):
         f"Наименование {label}": "Синтетика", f"ID {label}": 1, f"Сумма {label}": 10.0,
         "Дата заключения контракта": "2025-01-01", "Дата создания КС": "2025-01-01",
         "Дата завершения КС": "2025-01-02", "Категория ПП первой позиции спецификации": None,
-        "Наименование заказчика": "Организация (обезличено)", "ИНН заказчика": 1234567890,
-        "Наименование поставщика": "Организация (обезличено)", "ИНН поставщика": 0000000000,
+        "Наименование заказчика": "ООО Организация-1837", "ИНН заказчика": "0030736091",
+        "Наименование поставщика": "ООО Организация-1838", "ИНН поставщика": "0053009226",
         "Закон-основание": "44-ФЗ",
     }
     broken = {**full, f"ID {label}": 2, f"Сумма {label}": None}
@@ -152,3 +152,29 @@ def test_excel_row_without_required_field_is_skipped(monkeypatch, kind, label):
     assert count == 1
     assert inserted[0][f"{kind}_id"] == 1
     assert inserted[0]["category_pp_first_position"] is None
+
+
+def test_inn_keeps_leading_zeros(tmp_path, handlers):
+    """ИНН хранится строкой: синтетические ИНН начинаются с 00."""
+    path = tmp_path / "synthetic.xlsx"
+    pd.DataFrame({"ИНН заказчика": ["0012345678"], "ИНН поставщика": ["001234567890"]}).to_excel(path, index=False)
+    rows = Utils.universal_conventer_xls_to_json(str(path))
+    assert rows == [{"ИНН заказчика": "0012345678", "ИНН поставщика": "001234567890"}]
+    assert handlers._parse_inn_safe("ИНН 0012345678") == "0012345678"
+
+
+def test_bundled_spreadsheets_are_synthetic():
+    """Защита от случайного возврата настоящих данных."""
+    for kind in ("contracts", "sessions"):
+        book = pd.ExcelFile(BACKEND / f"src/assets/{kind}.xlsx")
+        assert book.sheet_names == ["data"]
+        rows = Utils.universal_conventer_xls_to_json(str(BACKEND / f"src/assets/{kind}.xlsx"))
+        for row in rows:
+            assert row["ИНН заказчика"].startswith("00") and row["ИНН поставщика"].startswith("00")
+            for column in ("Наименование заказчика", "Наименование поставщика"):
+                assert row[column].startswith(("ООО Организация-", "ИП Предприниматель-"))
+
+
+def test_inn_is_not_treated_as_document_id_or_amount(handlers):
+    entities = {"inn": "0012345678", "document_id": "0012345678", "amount": "12345678"}
+    assert handlers._extract_search_params(entities, "по ИНН 0012345678") == {"inn_search": "0012345678"}
