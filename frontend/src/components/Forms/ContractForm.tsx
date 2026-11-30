@@ -240,7 +240,7 @@ export default function ContractForm({ ctx, onSubmit }: Props) {
               className={`ae-input ${requiredHint.includes('customer_name') ? 'is-warn' : ''}`}
               value={form.customer_name}
               onChange={(e) => set('customer_name', e.target.value)}
-              placeholder="Организация (обезличено)"
+              placeholder="ООО Организация-1780"
             />
           </div>
 

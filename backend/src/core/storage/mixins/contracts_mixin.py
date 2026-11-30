@@ -32,10 +32,10 @@ class ContractsMixin:
             ...     "contract_id": 12345,
             ...     "contract_amount": 100000.50,
             ...     "contract_date": "2025-01-01",
-            ...     "customer_name": "Организация (обезличено)",
-            ...     "customer_inn": 1234567890,
+            ...     "customer_name": "ООО Организация-1835",
+            ...     "customer_inn": "0030736091",
             ...     "supplier_name": "ИП Поставщик",
-            ...     "supplier_inn": 0000000000,
+            ...     "supplier_inn": "0065324895",
             ...     "law_basis": "44-ФЗ"
             ... }
             >>> await storage.insert_contract(contract)
@@ -232,7 +232,7 @@ class ContractsMixin:
             )
             raise
     
-    async def get_contracts_by_customer(self, customer_inn: int, limit: int = 100) -> List[Dict[str, Any]]:
+    async def get_contracts_by_customer(self, customer_inn: str, limit: int = 100) -> List[Dict[str, Any]]:
         """
         Получение контрактов по ИНН заказчика
         
@@ -264,7 +264,7 @@ class ContractsMixin:
             )
             raise
     
-    async def get_contracts_by_supplier(self, supplier_inn: int, limit: int = 100) -> List[Dict[str, Any]]:
+    async def get_contracts_by_supplier(self, supplier_inn: str, limit: int = 100) -> List[Dict[str, Any]]:
         """
         Получение контрактов по ИНН поставщика
         
