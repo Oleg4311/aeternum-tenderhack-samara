@@ -4,8 +4,9 @@
 
 🏆 По README команды: «ПОБЕДИТЕЛИ», команда заняла призовое место.
 
-Это самостоятельная приватная копия исходного репозитория [coffeinium/AEProject](https://github.com/coffeinium/AEProject)
-с полной историей коммитов и сохранённым авторством. Копия сделана с согласия команды. Лицензия не указана.
+Это самостоятельная копия исходного репозитория [coffeinium/AEProject](https://github.com/coffeinium/AEProject)
+с историей коммитов и сохранённым авторством. Перед публикацией копии история очищена от файлов с данными организаций
+(поэтому номера коммитов отличаются от исходных). Копия сделана с согласия команды. Лицензия не указана.
 
 ## Что делает
 
@@ -130,7 +131,8 @@ CI запускает их и проверку запуска через Docker 
 - Поиск по категории («контракты на мебель») не реализован: категория извлекается, но в запросах к базе не используется.
 - При загрузке демо-данных неполные строки и повторы идентификаторов пропускаются.
 - История по умолчанию показывается только за последние 24 часа.
-- Обезличены только файлы в текущем дереве. Исходные таблицы и модели остаются в истории коммитов и под тегами, поэтому репозиторий нельзя делать публичным.
+- Из истории этой копии удалены исходные таблицы, датасет, модели и старые снимки экрана, настоящие названия и реквизиты в остальных файлах заменены. Обезличенные таблицы и датасет добавлены последним коммитом, поэтому сборка из тегов `hackathon` и `hackathon-defense` не содержит данных и без них не повторяет хакатонную работу.
+- Поиск названий в свободном тексте эвристический: полностью исключить, что где-то осталось упоминание, нельзя.
 - У зависимостей сборки frontend есть известные уязвимости по `npm audit`.
 - Пароль PostgreSQL по умолчанию (`postgres`) годится только для локального запуска.
 
@@ -142,4 +144,4 @@ Stack: FastAPI, scikit-learn, PostgreSQL, React, Vite. Run with `docker compose 
 
 Team: Oksana (project manager, team lead), Valery (coffeinium; full-stack, ML engineer), Oleg (Oleg4311; team captain, full-stack developer who wrote frontend code in this project and presented the defence), Vladimir (ML engineer).
 
-This is a private standalone copy of [coffeinium/AEProject](https://github.com/coffeinium/AEProject) with full history, made with the team's consent. Post-hackathon fixes were made later. It is a prototype: form submission and feedback are not implemented, there is no authentication, and data rights for the bundled spreadsheets are unknown.
+This is a standalone copy of [coffeinium/AEProject](https://github.com/coffeinium/AEProject) made with the team's consent; authorship is preserved, and the history was rewritten to remove organisation data files. Post-hackathon fixes were made later. It is a prototype: form submission and feedback are not implemented, there is no authentication, and the bundled spreadsheets contain anonymised data only.
