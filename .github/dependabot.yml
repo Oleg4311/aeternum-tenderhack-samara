@@ -33,9 +33,6 @@ updates:
       docker:
         patterns: ["*"]
     ignore:
-      # Мажорные версии переносятся вручную после проверки
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
       # Python в образе переносится вручную вместе с версией в CI (сейчас 3.12)
       - dependency-name: python
         versions: [">=3.13"]
